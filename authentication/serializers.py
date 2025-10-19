@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from .models import Profile
-from .models import Shift, Dryer_production, Mill_production, Equipement, ExpeditionData, Port_production, Feedback, Performance
+from .models import Shift, Dryer_production, Mill_production, Equipement, ExpeditionData, Port_production, Feedback, Performance, Notification
 from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.response import Response
@@ -107,17 +107,26 @@ class EquipementSerializer(serializers.ModelSerializer):
         model = Equipement
         fields = '__all__'
 
-class FeedbackSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Feedback
-        fields = '__all__'
 
 class PerformanceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Performance
         fields = '__all__'
 
+class FeedbackSerializer(serializers.ModelSerializer):
+    user_username = serializers.CharField(source='user.username', read_only=True)
+    created_by_name = serializers.CharField(source='created_by.username', read_only=True)
+    
+    class Meta:
+        model = Feedback
+        fields = '__all__'
 
+class NotificationSerializer(serializers.ModelSerializer):
+    feedback_title = serializers.CharField(source='feedback.title', read_only=True)
+    
+    class Meta:
+        model = Notification
+        fields = '__all__'
 
 
 
