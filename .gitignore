@@ -30,3 +30,4 @@ coverage
 *.tsbuildinfo
 cimencamenv*
 cimencam_BK*
+cimencam_BK/__pycache_*
