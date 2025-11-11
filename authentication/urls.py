@@ -16,6 +16,8 @@ router.register(r'expedition',views.ExpeditionDataViewSet,basename='expedition_l
 router.register(r'mill',views.Mill_productionViewSet,basename='mill_list')
 router.register(r'dryer',views.Dryer_productionViewSet,basename='dryer_list')
 router.register(r'port',views.Port_productionViewSet,basename='port_list')
+router.register(r'feedback', views.FeedbackViewSet, basename='manager_feedback')
+# router.register(r'notifications', views.NotificationViewSet, basename='notification')
 # router.register(r'performance',views.PerformanceViewSet,basename='performance_list')
 # router.register(r'equipement',views.EquipementViewSet,basename='equipment_list')
 

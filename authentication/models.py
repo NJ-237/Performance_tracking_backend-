@@ -95,8 +95,6 @@ class Shift(models.Model):
         ordering = ['date', 'shift_number']
 
 
-
-
 class Equipement(models.Model):
     BROYEUR_CHOICES = [
         ('BROYEUR-1', 'Broyeur 1'),
@@ -156,6 +154,27 @@ class Mill_production(models.Model):
     Ecart_type = models.FloatField(null=True, blank=True)
     temp = models.FloatField(null=True, blank=True)
     
+
+# class DailyKPIResult(models.Model):
+#     # Field to track the period/date the KPI relates to
+#     # For simplicity, we'll use a single date, but you might need start_date/end_date
+#     kpi_date = models.DateField(unique=True) 
+    
+#     # Store the calculated KPI values
+#     arret_par_incident = models.FloatField()
+#     PRI = models.FloatField()
+#     total_production_kpi = models.FloatField() # Renamed to avoid confusion with raw production sum
+#     HNA = models.FloatField()
+#     Ecart_type = models.FloatField()
+#     total_optimisation = models.FloatField()
+#     Blaines = models.FloatField()
+#     temp = models.FloatField()
+#     total_qualites = models.FloatField()
+    
+#     created_at = models.DateTimeField(auto_now_add=True)
+
+#     def __str__(self):
+#         return f"KPIs for {self.kpi_date}"
 
   
 class Port_production(models.Model):
@@ -252,11 +271,39 @@ class ExpeditionData(models.Model):
 
 class Feedback(models.Model):
     user = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='feedbacks')
-    submitted_by = models.CharField(max_length=100, null=True, blank=True)
-    type = models.CharField(max_length=100, null=True, blank=True)
-    comments = models.TextField(null=True, blank=True)
-    operatorType = models.TextField(null=True, blank=True)
-    ratings = models.IntegerField(null=True, blank=True)
+    PRIORITY_CHOICES = [
+        ('low', 'Low'),
+        ('medium', 'Medium'),
+        ('high', 'High'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('acknowledged', 'Acknowledged'),
+        ('resolved', 'Resolved'),
+    ]
+    
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='medium')
+    status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='pending')
+    response = models.TextField(blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return self.title
+
+class Notification(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    feedback = models.ForeignKey(Feedback, on_delete=models.CASCADE)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"Notification for {self.user.username}"
 
 
 

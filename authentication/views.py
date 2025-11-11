@@ -5,7 +5,7 @@ from rest_framework.decorators import action
 from .serializers import UserSerializer,ProfileSerializer, UserLoginSerializer, Port_productionSerializer                   
 from rest_framework import viewsets, permissions, status
 from .models import Shift, Dryer_production, Equipement, Mill_production, ExpeditionData, Port_production, Feedback, Performance
-from .serializers import ShiftSerializer, Dryer_productionSerializer, Mill_productionSerializer, EquipementSerializer, ExpeditionDataSerializer, FeedbackSerializer, PerformanceSerializer
+from .serializers import ShiftSerializer, Dryer_productionSerializer, Mill_productionSerializer, EquipementSerializer, ExpeditionDataSerializer, FeedbackSerializer, PerformanceSerializer, NotificationSerializer
 #new
 from django.contrib.auth import authenticate
 from .models import Profile
@@ -51,7 +51,7 @@ class RoleList(GenericAPIView):
         })
     
 
-Debit_broyeur = 140,
+Debit_broyeur = 140
 Debit_secheur = 50
 
 SHIFT_HOURS = {
@@ -220,7 +220,7 @@ class  ProductionKPIView(APIView):
             total_temp=Sum('temp')
         )
 
-        HNA_value = mill_data.get('HNA') or 0
+        HNA_value = mill_data.get('total_HNA') or 0
         Ecart_type_value = mill_data.get('total_Ecart_type') or 0
         Blaines_value = mill_data.get('total_Blaines') or 0
         temp_value = mill_data.get('total_temp') or 0
@@ -238,7 +238,17 @@ class  ProductionKPIView(APIView):
         total_qualites_value = Blaines + temp
         total_optimisation_value = HNA + Ecart_type
         
-        
+        histogram_data = [
+            {"label": "Arrêt Incident (h)", "value": arret_value},
+            {"label": "Production (Tonnes)", "value": production_value},
+            {"label": "HNA", "value": HNA_value},
+            {"label": "Ecart Type", "value": Ecart_type_value},
+            {"label": "Blaines", "value": Blaines_value},
+            {"label": "Temp", "value": temp_value},
+        ]
+      
+
+
         return Response({
             "arret_par_incident": round(arret_par_incident, 2),
             "PRI": round(PRI, 2),
@@ -248,7 +258,8 @@ class  ProductionKPIView(APIView):
             "total_optimisation": round(total_optimisation_value, 2),
             "Blaines": round(Blaines, 2),
             "temp": round(temp, 2),
-            "total_qualites": round(total_qualites_value, 2)
+            "total_qualites": round(total_qualites_value, 2),
+            "histogram_data": histogram_data,
         })
 
 class MyTokenObtainPairView(TokenObtainPairView):
@@ -439,12 +450,43 @@ class Port_productionViewSet(viewsets.ModelViewSet):
 class FeedbackViewSet(viewsets.ModelViewSet):
     queryset = Feedback.objects.all()
     serializer_class = FeedbackSerializer
-
-    def perform_create(self, serializer):
-        print('all', self.request)
-        print(self.get_object, self.request.data)
-        serializer.save()
     permission_classes = [permissions.IsAuthenticated]
+    
+    def get_queryset(self):
+        queryset = Feedback.objects.all()
+        role_id = self.request.query_params.get('role_id', None)
+        if role_id is not None:
+            queryset = queryset.filter(role_id=role_id)
+        return queryset
+    
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+        
+        # Create notifications for users in the role
+        # This would need to be customized based on your user-role relationships
+        
+    @action(detail=True, methods=['post'])
+    def acknowledge(self, request, pk=None):
+        feedback = self.get_object()
+        feedback.status = 'acknowledged'
+        feedback.save()
+        return Response({'status': 'feedback acknowledged'})
+    
+    @action(detail=True, methods=['post'])
+    def resolve(self, request, pk=None):
+        feedback = self.get_object()
+        feedback.status = 'resolved'
+        feedback.save()
+        return Response({'status': 'feedback resolved'})
+
+
+    
+    @action(detail=True, methods=['post'])
+    def mark_as_read(self, request, pk=None):
+        notification = self.get_object()
+        notification.is_read = True
+        notification.save()
+        return Response({'status': 'notification marked as read'})
  
 
 
