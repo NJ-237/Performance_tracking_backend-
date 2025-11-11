@@ -147,9 +147,9 @@ class Mill_production(models.Model):
     SO3 = models.FloatField()
     Blaines = models.FloatField()
     commentaires = models.TextField(blank=True)
-    ensilage_silo = models.CharField(default=dict)
+    ensilage_silo = models.CharField(default=dict, max_length=10)
     # Situation
-    extraction_silo = models.CharField(default=dict)
+    extraction_silo = models.CharField(default=dict,max_length=10)
     no_godets_receptions = models.FloatField(null=True, blank=True)
     arret_par_incident = models.FloatField(null=True, blank=True)
     HNA = models.FloatField(null=True, blank=True)
@@ -167,7 +167,7 @@ class Port_production(models.Model):
     compteur_debut = models.FloatField(null=True, blank=True)
     compteur_fin = models.FloatField(null=True, blank=True)
     dechargement = models.FloatField(null=True, blank=True)
-    ensilage_silo = models.CharField(default=dict)
+    ensilage_silo = models.CharField(default=dict, max_length=10)
     situation_entree_quart = models.CharField(max_length=20, null=True, blank=True, choices=[
         ('En Marche', 'En Marche'),
         ('En Arret', 'En Arret')
@@ -207,7 +207,7 @@ class Dryer_production(models.Model):
         ('En Marche', 'En Marche'),
         ('En Arret', 'En Arret')
     ])
-    ensilage_silo = models.CharField(default=dict)
+    ensilage_silo = models.CharField(default=dict,max_length=10)
 
 
 class ExpeditionData(models.Model):
